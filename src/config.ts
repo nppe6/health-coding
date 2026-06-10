@@ -17,6 +17,8 @@ export interface HealthConfig {
   /** 确认按钮激活前的强制等待秒数 */
   confirmDelaySeconds: number;
   showStatusBar: boolean;
+  /** 提醒时进入禅模式铺满全屏 */
+  fullScreenReminder: boolean;
   /** 空闲自动暂停开关 */
   idleAutoPauseEnabled: boolean;
   /** 判定为空闲的无活动时长，单位毫秒 */
@@ -43,6 +45,7 @@ export function readConfig(): HealthConfig {
     },
     confirmDelaySeconds: clampDelay(cfg.get<number>("confirmDelaySeconds", 3)),
     showStatusBar: cfg.get<boolean>("showStatusBar", true),
+    fullScreenReminder: cfg.get<boolean>("fullScreenReminder", false),
     idleAutoPauseEnabled: cfg.get<boolean>("idleAutoPause.enabled", true),
     idleThresholdMs: clampIdleMinutes(cfg.get<number>("idleThresholdMinutes", 5)) * 60_000,
   };

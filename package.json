@@ -3,7 +3,16 @@
   "displayName": "Health Coding 健康编码提醒",
   "description": "久坐 / 喝水强制全屏提醒，守护程序员健康。Mandatory full-screen sit & drink reminders for coders.",
   "version": "0.1.0",
-  "publisher": "health-coding",
+  "publisher": "nppe6",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nppe6/health-coding.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nppe6/health-coding/issues"
+  },
+  "homepage": "https://github.com/nppe6/health-coding#readme",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -23,6 +32,11 @@
     "onStartupFinished"
   ],
   "main": "./dist/extension.js",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#2BB6A8",
+    "theme": "dark"
+  },
   "contributes": {
     "commands": [
       {
@@ -183,6 +197,12 @@
           "default": true,
           "markdownDescription": "在状态栏显示倒计时。Show countdown in the status bar.",
           "order": 8
+        },
+        "healthCoding.fullScreenReminder": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "**全屏强制模式**：提醒出现时自动进入禅模式（隐藏标签栏/侧边栏/活动栏/状态栏），让提醒铺满全屏，确认后还原；压迫感更强。⚠️ 该选项假定你平时**不在禅模式下编码**——若提醒触发时你已处于禅模式，确认后界面状态可能相反，需手动 `Ctrl+K Z` 还原。When on, the reminder takes over the whole screen via Zen Mode.",
+          "order": 9
         }
       }
     }

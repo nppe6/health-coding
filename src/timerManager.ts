@@ -224,7 +224,12 @@ export class TimerManager {
     try {
       // 真实提醒预先计入"今天第 N 次"用于弹窗文案
       const todayCount = resetAfter ? this.todayCountFor(kind) + 1 : 0;
-      await ReminderPanel.show(kind, this.config.confirmDelaySeconds, todayCount);
+      await ReminderPanel.show(
+        kind,
+        this.config.confirmDelaySeconds,
+        todayCount,
+        this.config.fullScreenReminder
+      );
       if (resetAfter) {
         // 用户已确认 -> 累加统计并重置该计时器
         this.bumpStats(kind);

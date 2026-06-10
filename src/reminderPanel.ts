@@ -16,6 +16,8 @@ import { ReminderKind, REMINDER_COPY } from "./config";
  */
 export class ReminderPanel {
   private static current: ReminderPanel | undefined;
+  /** 我们是否主动进入了禅模式（绑定到提醒的全局生命周期，跨 reopen 保持） */
+  private static enteredZen = false;
 
   /** 是否有提醒正在展示 */
   static get isActive(): boolean {
@@ -25,12 +27,14 @@ export class ReminderPanel {
   /**
    * 展示一个强制提醒。
    * @param todayCount 含本次在内、今日该类提醒已完成的次数（用于正反馈文案；0 表示不展示）。
+   * @param fullScreen 是否进入禅模式铺满全屏。
    * @returns 当用户点击确认后 resolve。
    */
   static show(
     kind: ReminderKind,
     confirmDelaySeconds: number,
-    todayCount = 0
+    todayCount = 0,
+    fullScreen = false
   ): Promise<void> {
     if (ReminderPanel.current) {
       // 已有提醒在展示 —— 不叠加，直接复用其完成 Promise。
@@ -38,7 +42,19 @@ export class ReminderPanel {
     }
     const panel = new ReminderPanel(kind, confirmDelaySeconds, todayCount);
     ReminderPanel.current = panel;
+    if (fullScreen && !ReminderPanel.enteredZen) {
+      ReminderPanel.enteredZen = true;
+      void vscode.commands.executeCommand("workbench.action.toggleZenMode");
+    }
     return panel.donePromise;
+  }
+
+  /** 兜底：扩展停用/异常时，若仍处于我们开启的禅模式，尽量还原 */
+  static forceExitZen(): void {
+    if (ReminderPanel.enteredZen) {
+      ReminderPanel.enteredZen = false;
+      void vscode.commands.executeCommand("workbench.action.toggleZenMode");
+    }
   }
 
   /** 强制把当前提醒置顶（计时器在锁定期间周期性调用，防止被绕过） */
@@ -164,6 +180,9 @@ export class ReminderPanel {
 
     this.cleanupLocalOnly();
     ReminderPanel.current = undefined;
+
+    // 若提醒期间进入了禅模式，确认后还原
+    ReminderPanel.forceExitZen();
 
     try {
       this.panel.dispose();
