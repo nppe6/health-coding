@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-06-10
+
+### 修复 Fixed
+
+- **空闲判定**：窗口失焦不再立即进入「空闲中」，改为统一按 `idleThresholdMinutes` 阈值判定（失焦后停止计活动时间，满阈值才冻结）。
+- **暂停/恢复**：暂停期间冻结倒计时，恢复后从剩余时间继续，不再被重置成满间隔。
+
 ## [0.1.0] - 2026-06-10
 
 ### 新增 Added
@@ -21,5 +28,6 @@
 - 命令：启用/暂停、重置计时器、测试久坐/喝水提醒、打开设置。
 - 配置项：久坐/喝水的启用与间隔、确认延迟、空闲自动暂停与阈值、状态栏开关、全屏模式。
 
-[Unreleased]: https://github.com/nppe6/health-coding/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/nppe6/health-coding/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/nppe6/health-coding/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/nppe6/health-coding/releases/tag/v0.1.0

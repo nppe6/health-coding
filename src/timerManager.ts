@@ -50,7 +50,6 @@ export class TimerManager {
   /** 空闲检测 */
   private lastActivityAt = Date.now();
   private lastTickAt = Date.now();
-  private windowFocused = vscode.window.state.focused;
 
   /** 今日统计 */
   private stats: StatsState;
@@ -104,10 +103,8 @@ export class TimerManager {
   /** 切换全局暂停 */
   togglePause(): void {
     this.paused = !this.paused;
-    if (!this.paused) {
-      // 恢复时，从现在开始重新计时
-      this.scheduleAll();
-    }
+    // 暂停期间倒计时被 onTick 冻结(dueAt 随真实时间顺延)，剩余时间保持不变，
+    // 恢复后自然从剩余处继续，无需重置。
     this.persist();
     this.refreshStatusBar();
     vscode.window.setStatusBarMessage(
@@ -176,18 +173,15 @@ export class TimerManager {
     }
 
     if (this.paused) {
+      // 暂停期间冻结倒计时：顺延 dueAt，保持剩余时间不变，恢复后继续
+      this.freeze(now, elapsed);
       this.refreshStatusBar();
       return;
     }
 
     // 空闲冻结：顺延未到点的 dueAt，保持剩余时间不变，且不触发提醒
     if (this.isIdle(now)) {
-      for (const kind of ["sit", "drink"] as const) {
-        const dueAt = this.state[kind].dueAt;
-        if (dueAt !== undefined && dueAt > now) {
-          this.state[kind].dueAt = dueAt + elapsed;
-        }
-      }
+      this.freeze(now, elapsed);
       this.refreshStatusBar(/* idle */ true);
       return;
     }
@@ -211,7 +205,19 @@ export class TimerManager {
     if (!this.config.idleAutoPauseEnabled) {
       return false;
     }
-    return !this.windowFocused || now - this.lastActivityAt > this.config.idleThresholdMs;
+    // 仅以"距上次活动的时长"判定空闲。窗口失焦不立即算空闲——
+    // 失焦后不再刷新 lastActivityAt，自然在阈值满后才进入空闲。
+    return now - this.lastActivityAt > this.config.idleThresholdMs;
+  }
+
+  /** 冻结倒计时：把未到点的 dueAt 顺延 elapsed，保持剩余时间不变（暂停/空闲共用） */
+  private freeze(now: number, elapsed: number): void {
+    for (const kind of ["sit", "drink"] as const) {
+      const dueAt = this.state[kind].dueAt;
+      if (dueAt !== undefined && dueAt > now) {
+        this.state[kind].dueAt = dueAt + elapsed;
+      }
+    }
   }
 
   private isDue(kind: ReminderKind, now: number): boolean {
@@ -316,7 +322,8 @@ export class TimerManager {
       vscode.window.onDidChangeTextEditorSelection(markActive),
       vscode.window.onDidChangeActiveTextEditor(markActive),
       vscode.window.onDidChangeWindowState((e) => {
-        this.windowFocused = e.focused;
+        // 重新聚焦 VS Code 视为一次活动；失焦不处理，让 lastActivityAt 停住，
+        // 经过空闲阈值后才进入空闲（而非一失焦就空闲）。
         if (e.focused) {
           this.lastActivityAt = Date.now();
         }

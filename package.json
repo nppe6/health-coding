@@ -2,7 +2,7 @@
   "name": "health-coding",
   "displayName": "Health Coding 健康编码提醒",
   "description": "久坐 / 喝水强制全屏提醒，守护程序员健康。Mandatory full-screen sit & drink reminders for coders.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "nppe6",
   "license": "MIT",
   "repository": {
