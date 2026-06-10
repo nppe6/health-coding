@@ -1,0 +1,204 @@
+{
+  "name": "health-coding",
+  "displayName": "Health Coding 健康编码提醒",
+  "description": "久坐 / 喝水强制全屏提醒，守护程序员健康。Mandatory full-screen sit & drink reminders for coders.",
+  "version": "0.1.0",
+  "publisher": "health-coding",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "health",
+    "reminder",
+    "pomodoro",
+    "sit",
+    "water",
+    "久坐",
+    "喝水"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "healthCoding.toggle",
+        "title": "Health Coding: 启用/暂停提醒 (Enable/Pause Reminders)"
+      },
+      {
+        "command": "healthCoding.resetTimers",
+        "title": "Health Coding: 重置所有计时器 (Reset All Timers)"
+      },
+      {
+        "command": "healthCoding.testSit",
+        "title": "Health Coding: 测试久坐提醒 (Test Sit Reminder)"
+      },
+      {
+        "command": "healthCoding.testDrink",
+        "title": "Health Coding: 测试喝水提醒 (Test Drink Reminder)"
+      },
+      {
+        "command": "healthCoding.openSettings",
+        "title": "Health Coding: 打开设置 (Open Settings)"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "title": "Health Coding: (internal) blocked while reminder active"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "escape",
+        "when": "healthCoding.reminderActive"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "ctrl+w",
+        "when": "healthCoding.reminderActive"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "cmd+w",
+        "when": "healthCoding.reminderActive"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "ctrl+f4",
+        "when": "healthCoding.reminderActive"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "ctrl+`",
+        "when": "healthCoding.reminderActive"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "ctrl+shift+p",
+        "when": "healthCoding.reminderActive"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "cmd+shift+p",
+        "when": "healthCoding.reminderActive"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "ctrl+p",
+        "when": "healthCoding.reminderActive"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "cmd+p",
+        "when": "healthCoding.reminderActive"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "ctrl+k ctrl+w",
+        "when": "healthCoding.reminderActive"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "cmd+k cmd+w",
+        "when": "healthCoding.reminderActive"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "ctrl+shift+w",
+        "when": "healthCoding.reminderActive"
+      },
+      {
+        "command": "healthCoding.internalBlocked",
+        "key": "ctrl+k ctrl+f",
+        "when": "healthCoding.reminderActive"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "healthCoding.internalBlocked",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Health Coding",
+      "properties": {
+        "healthCoding.sitReminder.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "启用**久坐提醒**。Enable the sit-break reminder.",
+          "order": 1
+        },
+        "healthCoding.sitReminder.interval": {
+          "type": "number",
+          "default": 60,
+          "minimum": 1,
+          "maximum": 480,
+          "markdownDescription": "久坐提醒间隔（分钟）。Sit reminder interval in minutes.",
+          "order": 2
+        },
+        "healthCoding.drinkReminder.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "启用**喝水提醒**。Enable the drink-water reminder.",
+          "order": 3
+        },
+        "healthCoding.drinkReminder.interval": {
+          "type": "number",
+          "default": 45,
+          "minimum": 1,
+          "maximum": 480,
+          "markdownDescription": "喝水提醒间隔（分钟）。Drink reminder interval in minutes.",
+          "order": 4
+        },
+        "healthCoding.confirmDelaySeconds": {
+          "type": "number",
+          "default": 3,
+          "minimum": 0,
+          "maximum": 30,
+          "markdownDescription": "确认按钮激活前的强制等待秒数（确保提醒被注意到）。Forced wait in seconds before the confirm button becomes active.",
+          "order": 5
+        },
+        "healthCoding.idleAutoPause.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "**空闲自动暂停**：离开电脑（无键鼠活动或窗口失焦）超过阈值时冻结倒计时，回来后继续，避免一坐下就被弹。Freeze the countdown while you're away.",
+          "order": 6
+        },
+        "healthCoding.idleThresholdMinutes": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 60,
+          "markdownDescription": "判定为空闲的无活动时长（分钟）。Minutes of inactivity before considered idle.",
+          "order": 7
+        },
+        "healthCoding.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "在状态栏显示倒计时。Show countdown in the status bar.",
+          "order": 8
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "npm run check-types && node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "package": "npm run check-types && node esbuild.js --production",
+    "check-types": "tsc --noEmit",
+    "lint": "echo \"(no lint configured)\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.x",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.4.0"
+  }
+}
