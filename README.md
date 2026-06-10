@@ -13,7 +13,19 @@
 - **状态栏倒计时**：`🧍 mm:ss  💧 mm:ss`，点击可暂停 / 开启。
 - **极简配置**：核心只暴露间隔与启用开关。
 
-> ⚠️ 说明：VS Code 扩展 API 没有真正的"锁定操作系统 UI"能力。本插件在 VS Code 窗口内尽最大可能逼近"不可关闭模态"，但无法阻止你切到别的应用或物理关闭编辑器。它的目标是"强提醒"，而非系统级强制。
+> ⚠️ 说明：VS Code 扩展 API 没有真正的“锁定操作系统 UI”能力。本插件在 VS Code 窗口内尽最大可能逼近“不可关闭模态”，但无法阻止你切到别的应用或物理关闭编辑器。它的目标是“强提醒”，而非系统级强制。
+
+## 安装 Installation
+
+- 在 VS Code / Cursor 的扩展面板（`Ctrl+Shift+X`）搜索 **Health Coding** 直接安装。
+- 或下载 `.vsix` 后，命令面板运行 `Extensions: Install from VSIX...` 离线安装。
+
+## 快速上手 Getting Started
+
+1. 安装后自动生效，右下角状态栏出现倒计时 `🧍 60:00  💧 45:00`。
+2. 到点会弹出全屏提醒，起身活动 / 喝口水后点确认按钮即可继续，对应计时器自动重置。
+3. 想调间隔或开关提醒：按 `Ctrl+,` 打开设置，搜 **Health Coding**，改完即时生效，无需重启。
+4. 想临时暂停：点一下状态栏的倒计时即可；离开电脑时会自动冻结，回到座位敲键盘后自动继续。
 
 ## 配置项 Settings
 
@@ -26,74 +38,25 @@
 | `healthCoding.confirmDelaySeconds` | `3` | 确认按钮激活前的等待秒数（0–30） |
 | `healthCoding.idleAutoPause.enabled` | `true` | 空闲时自动冻结倒计时 |
 | `healthCoding.idleThresholdMinutes` | `5` | 判定为空闲的无活动时长（分钟，1–60） |
+| `healthCoding.fullScreenReminder` | `false` | 提醒时进入禅模式铺满全屏（压迫感更强） |
 | `healthCoding.showStatusBar` | `true` | 是否显示状态栏倒计时 |
 
 ## 命令 Commands
 
+按 `Ctrl+Shift+P` 打开命令面板，输入以下命令：
+
 - `Health Coding: 启用/暂停提醒`
 - `Health Coding: 重置所有计时器`
-- `Health Coding: 测试久坐提醒` / `测试喝水提醒`
+- `Health Coding: 测试久坐提醒` / `测试喝水提醒`（立即预览提醒效果）
 - `Health Coding: 打开设置`
 
-## 开发 Development
+## 隐私 Privacy
 
-```bash
-npm install
-npm run compile        # 单次构建（类型检查 + 打包）
-npm run watch          # 监听构建，改动自动重编
-```
+完全本地运行，**不收集、不上传任何数据**。计时进度与今日统计仅保存在你本机。
 
-## 实际测试 How to Test
+## 反馈与许可 Feedback & License
 
-本插件是 VS Code 扩展，**不能**直接用 `node` 运行，必须在「扩展开发宿主」里测。
+- 问题或建议欢迎到 [GitHub Issues](https://github.com/nppe6/health-coding/issues) 反馈。
+- 基于 [MIT](LICENSE) 许可证开源。
 
-### 第一步：启动调试
-
-1. 用 VS Code 打开本项目目录（`d:\work\easy\Health-Coding`）。
-2. 先跑一次 `npm install`（只需一次）。
-3. 按 **`F5`**（或菜单 运行 → 启动调试）。VS Code 会自动构建并弹出一个新窗口，标题带 `[扩展开发主机]` / `[Extension Development Host]`，这个新窗口里已经加载了本插件。
-4. 看新窗口**右下角状态栏**，应出现 `🧍 60:00  💧 45:00` 的倒计时——说明插件已激活。
-
-> 若按 F5 没反应，确认 [.vscode/launch.json](.vscode/launch.json) 存在；它已配好 `preLaunchTask` 自动构建。
-
-### 第二步：立即预览弹窗（不用等 60 分钟）
-
-在「扩展开发主机」窗口里按 `Ctrl+Shift+P` 打开命令面板，运行：
-
-- **`Health Coding: 测试久坐提醒`** → 立刻弹出久坐全屏弹窗
-- **`Health Coding: 测试喝水提醒`** → 立刻弹出喝水全屏弹窗
-
-弹窗里观察：确认按钮先灰着倒数 3 秒 → 然后激活 → 点击后弹窗关闭。
-
-### 第三步：逐项验证四类功能
-
-| 功能 | 怎么测 | 预期 |
-| --- | --- | --- |
-| **强制模态** | 弹窗出现后，试按 `Esc`、`Ctrl+W`，或点别的编辑器 | 关不掉 / 立刻被拉回；底部状态栏提示「请先完成休息并点击确认」 |
-| **内部命令已隐藏** | 命令面板搜 `internal` | 搜不到 `internalBlocked`（修复项） |
-| **真实到点** | 设置里把 `sitReminder.interval` 改成 `1`（分钟），等 1 分钟 | 自动弹出久坐提醒 |
-| **空闲自动暂停** | 把 `idleThresholdMinutes` 改成 `1`，触发倒计时后**停手 1 分钟**（别动键鼠） | 状态栏变 `$(coffee) 空闲中`，倒计时冻结；敲一下键盘 → 恢复倒数 |
-| **状态持久化** | 让倒计时走一会 → 命令面板运行 `Developer: Reload Window` | 重载后倒计时**从上次进度继续**，不归零；暂停状态也保留 |
-| **健康统计** | 用「测试久坐提醒」确认几次 → 鼠标悬停状态栏 | tooltip 显示「今日已完成 🧍×N 💧×N」；弹窗里显示「今天第 N 次」 |
-
-> 修改设置：在「扩展开发主机」窗口里 `Ctrl+,` 打开设置，搜 `Health Coding` 即可调；改完即时生效（无需重启）。
-
-### 第四步（可选）：打包成 .vsix 真正安装
-
-确认无误后，可打包成安装包，在日常使用的 VS Code 里长期使用：
-
-```bash
-npm install -g @vscode/vsce
-vsce package                       # 生成 health-coding-0.1.0.vsix
-```
-
-然后在 VS Code 里：命令面板 → `Extensions: Install from VSIX...` → 选刚生成的 `.vsix` 文件。
-
-> 注：`vsce package` 可能提示缺少 `repository`、`LICENSE` 等字段，仅为警告，不影响本地安装；如需发布到市场再补全。
-
-## 实现要点
-
-- `src/timerManager.ts`：1 秒心跳轮询驱动两个独立 `dueAt` 时间戳，负责到点触发、状态栏刷新、暂停/恢复、配置热更新、空闲冻结、持久化与统计。基于墙钟时间，电脑休眠唤醒后能正确触发。
-- `src/reminderPanel.ts`：创建 `WebviewPanel`，通过 `onDidDispose` 重开、`onDidChangeViewState` 拉回前台、上下文键 + keybindings 拦截逃逸来逼近强制模态；已加可见性判断避免每秒夺焦点。
-- `src/config.ts`：读取并归一化 `settings.json` 配置（含间隔/延迟/空闲阈值的边界裁剪）。
-- `src/extension.ts`：注册命令、监听配置变更、注入 `context` 用于持久化。
+> 久坐伤身，及时起身、按时喝水，健康编码每一天 💚
